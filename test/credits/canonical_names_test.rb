@@ -1112,7 +1112,7 @@ module Credits
     end
 
     test "Dee.Zsombor\100gmail.com" do
-      assert_contributor_names '26022d8', 'Dee Zsombor'
+      assert_contributor_names '26022d8d2ac', 'Dee Zsombor'
     end
 
     test 'deepblue' do

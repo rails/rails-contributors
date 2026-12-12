@@ -10,7 +10,7 @@ module Credits
 
     test 'integers' do
       assert_contributor_names '02daf68', 'Nick Ragaz'
-      assert_contributor_names '2ffa50f', 'Neeraj Singh'
+      assert_contributor_names '2ffa50f5a9f', 'Neeraj Singh'
       assert_contributor_names '708ee9c', 'Santiago Pastorino'
     end
 
