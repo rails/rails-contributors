@@ -1,6 +1,8 @@
-$lead_color: #C52F24;
-$dark_lead_color: #AF2A20;
-$light_lead_color: #FFF0F5;
+:root {
+  --lead-color: #C52F24;
+  --dark-lead-color: #AF2A20;
+  --light-lead-color: #FFF0F5;
+}
 
 body {
 	background-color: #eaeaea;
@@ -17,7 +19,7 @@ HTML TAGS
 */
 
 a {
-  color: $lead_color;
+  color: var(--lead-color);
 }
 
 h1 {
@@ -97,7 +99,7 @@ h1#title {
 }
 
 h1#title span.listing-total {
-    color:$lead_color;
+    color:var(--lead-color);
     font-size:0.5em;
     font-style:italic;
     font-weight:normal;
@@ -160,7 +162,7 @@ LAYOUT GENERALS
 */
 
 #header {
-  background-color:$lead_color;
+  background-color:var(--lead-color);
   color:#FFFFFF;
   overflow:hidden;
   padding:1em 0;
@@ -213,7 +215,7 @@ SIDEBAR NAVIGATION
 ---------------------------------
 */
 #sidebar {
-  background-color:$lead_color;
+  background-color:var(--lead-color);
   color:#FFFFFF;
   margin:20px 0;
   width: 100%;
@@ -245,15 +247,15 @@ SIDEBAR NAVIGATION
 }
 
 #sidebar hr {
-  color:$dark_lead_color;
-  background-color: $dark_lead_color;
+  color:var(--dark-lead-color);
+  background-color: var(--dark-lead-color);
   border:1px;
   height:1px;
 }
 
 #sidebar li {
   background-color: #E6E6E6;
-  border-bottom:3px solid $dark_lead_color;
+  border-bottom:3px solid var(--dark-lead-color);
   display:block;
   font-size: 16px;
   height:30px;
@@ -319,7 +321,7 @@ TABLES GENERALS
 }
 
 #table-wrap table tr.odd {
-  background-color: $light_lead_color;
+  background-color: var(--light-lead-color);
 }
 
 #table-wrap table td {
@@ -369,4 +371,8 @@ td.release-name {
 #table-wrap table td.release-counter {
     text-align: center;
     white-space: nowrap;
+}
+
+.turbo-progress-bar {
+  background-color: var(--lead-color);
 }

@@ -5,18 +5,15 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
 gem 'rails', '~> 8.1.4'
 
-gem 'sprockets-rails'
+gem 'propshaft'
+gem 'importmap-rails'
+gem 'turbo-rails'
 
 gem 'pg'
 gem 'puma', '~> 7.2'
 gem 'rugged', '1.9.0'
 gem 'unf'
-gem 'turbolinks', '~> 5'
 gem 'actionpack-page_caching', '1.2.4'
-
-gem 'sass-rails', '~> 6.0'
-gem 'uglifier', '>= 1.3.0'
-gem 'coffee-rails', '~> 5.0.0'
 
 group :development do
   gem 'web-console', '>= 3.3.0'

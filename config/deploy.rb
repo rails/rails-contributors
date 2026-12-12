@@ -13,6 +13,10 @@ set :linked_dirs, %w{log tmp/pids tmp/cache tmp/sockets public/system public/ass
 
 set :keep_releases, 5
 
+# The shared public/assets still holds the Sprockets manifest, which capistrano-rails
+# would otherwise back up for rollbacks instead of Propshaft's.
+set :assets_manifests, -> { [release_path.join('public', fetch(:assets_prefix), '.manifest.json')] }
+
 set :bundle_without, %w{development test deployment}.join(' ')
 set :bundle_gemfile, -> { release_path.join('Gemfile') }
 
