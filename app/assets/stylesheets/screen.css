@@ -215,6 +215,10 @@ SIDEBAR NAVIGATION
 ---------------------------------
 */
 #sidebar {
+  /* The sidebar comes first in the HTML so it shows before a long page
+     finishes loading. Lay it out after the content: to its right when they
+     fit side by side, and above it (wrap-reverse) when they wrap. */
+  order: 1;
   background-color:var(--lead-color);
   color:#FFFFFF;
   margin:20px 0;
