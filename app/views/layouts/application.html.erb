@@ -30,17 +30,17 @@
     <div id="header-shadow">
       <div class="wrapper">
         <div id="container">
-          <div id="content">
-            <div id="content-in">
-              <%= yield %>
-            </div>
-          </div>
           <nav id="sidebar" aria-label="Main">
             <details>
               <summary><span>Navigation</span></summary>
               <%= yield :sidebar %>
             </details>
           </nav>
+          <div id="content">
+            <div id="content-in">
+              <%= yield %>
+            </div>
+          </div>
         </div>
       </div>
     </div>
