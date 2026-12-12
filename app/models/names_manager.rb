@@ -4,6 +4,7 @@ module NamesManager
   extend HardCodedAuthors
   extend FalsePositives
   extend CanonicalNames
+  extend AiAgents
 
   # Determines whether any heuristic has been updated since +ts+.
   def self.updated_since?(ts)
