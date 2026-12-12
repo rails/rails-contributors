@@ -34,6 +34,54 @@ class RepoTest < ActiveSupport::TestCase
     assert_first_contribution :commit_6c65676, :vijay
   end
 
+  test 'rebuilds all if there are no previous updates' do
+    assert Repo.new.rebuild_all
+  end
+
+  test 'rebuilds all if the previous update has no names manager digest' do
+    create_repo_update(names_manager_digest: nil)
+
+    assert Repo.new.rebuild_all
+  end
+
+  test 'rebuilds all if the names manager digest changed' do
+    create_repo_update(names_manager_digest: 'a' * 40)
+
+    assert Repo.new.rebuild_all
+  end
+
+  test 'does not rebuild all if the names manager digest did not change' do
+    create_repo_update(names_manager_digest: NamesManager.digest)
+
+    assert_not Repo.new.rebuild_all
+    assert Repo.new(rebuild_all: true).rebuild_all
+  end
+
+  test '#sync stores the names manager digest' do
+    create_repo_update(names_manager_digest: NamesManager.digest)
+
+    repo = Repo.new
+    def repo.fetch; end
+    def repo.sync_commits = 0
+    def repo.sync_releases = 0
+
+    assert_difference 'RepoUpdate.count' do
+      repo.sync
+    end
+    assert_equal NamesManager.digest, RepoUpdate.last.names_manager_digest
+  end
+
+  def create_repo_update(names_manager_digest:)
+    RepoUpdate.create!(
+      ncommits:             0,
+      nreleases:            0,
+      started_at:           1.hour.ago,
+      ended_at:             1.hour.ago,
+      rebuild_all:          false,
+      names_manager_digest: names_manager_digest
+    )
+  end
+
   def assert_first_contribution(commit, contributor)
     expected = commits(commit).committer_date
     actual   = contributors(contributor).first_contribution_at

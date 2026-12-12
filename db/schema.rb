@@ -10,9 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2016_05_12_095609) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_190319) do
   # These are extensions that must be enabled in order to support this database
-  enable_extension "plpgsql"
+  enable_extension "pg_catalog.plpgsql"
 
   create_table "commits", id: :serial, force: :cascade do |t|
     t.string "sha1", null: false
@@ -62,6 +62,6 @@ ActiveRecord::Schema[7.0].define(version: 2016_05_12_095609) do
     t.datetime "ended_at", precision: nil, null: false
     t.integer "nreleases", null: false
     t.boolean "rebuild_all", null: false
+    t.string "names_manager_digest"
   end
-
 end
