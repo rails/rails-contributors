@@ -28,9 +28,7 @@ RUN apk --no-cache add --update \
   vim \
   postgresql-client \
   postgresql-dev \
-  tzdata \
-  nodejs \
-  yarn
+  tzdata
 
 RUN gem update --system
 RUN gem install bundler -v '2.3.17'
