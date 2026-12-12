@@ -2,7 +2,7 @@
 
 ## Ruby
 
-Needs Ruby 3.4.5.
+Needs the Ruby version in `.ruby-version`, installed on the server by hand with RVM.
 
 ## System dependencies
 

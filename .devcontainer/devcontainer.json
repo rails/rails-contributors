@@ -1,8 +1,9 @@
 // For format details, see https://aka.ms/devcontainer.json. For config options, see the README at:
 // https://github.com/microsoft/vscode-dev-containers/tree/v0.238.0/containers/ruby-rails-postgres
-// Update the VARIANT arg in docker-compose.yml to pick a Ruby version
 {
 	"name": "Ruby on Rails & Postgres",
+	// Runs on the host before each build: docker-compose.yml reads the Ruby version from .env.
+	"initializeCommand": "echo RUBY_VERSION=$(cat .ruby-version) > .devcontainer/.env",
 	"dockerComposeFile": "docker-compose.yml",
 	"service": "app",
 	"workspaceFolder": "/workspace",
