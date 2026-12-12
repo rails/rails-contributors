@@ -1,9 +1,10 @@
 # frozen-string-literal: true
 
 require 'test_helper'
-require 'ostruct'
 
 class CommitTest < ActiveSupport::TestCase
+  RuggedCommit = Struct.new(:oid, :author, :committer, :message, :parents)
+
   def extract_contributor_names_from_text(commit, text)
     commit.send(:extract_contributor_names_from_text, text)
   end
@@ -32,12 +33,13 @@ class CommitTest < ActiveSupport::TestCase
 
     [[], [1], [1, 2]].each.with_index do |parents, i|
       sha1 = "b5ed79468289c15a685a82694dcf1adf773c91d#{i}"
-      rugged_commit = OpenStruct.new
-      rugged_commit.oid       = sha1
-      rugged_commit.author    = {name: +'Juanjo', email: +'juanjo@example.com', time: tauth}
-      rugged_commit.committer = {name: +'David', email: +'david@example.com', time: tcomm}
-      rugged_commit.message   = message
-      rugged_commit.parents   = parents
+      rugged_commit = RuggedCommit.new(
+        oid:       sha1,
+        author:    {name: +'Juanjo', email: +'juanjo@example.com', time: tauth},
+        committer: {name: +'David', email: +'david@example.com', time: tcomm},
+        message:   message,
+        parents:   parents
+      )
 
       commit = Commit.import!(rugged_commit)
 

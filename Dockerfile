@@ -4,7 +4,7 @@
 #   * The base image below.
 #   * The Ruby installed by hand on the production server (uses RVM).
 #
-FROM ruby:3.4.13-alpine3.25
+FROM ruby:4.0.10-alpine3.25
 
 # LANG as recommended in the Encoding section of https://hub.docker.com/_/ruby/.
 ENV LANG C.UTF-8
