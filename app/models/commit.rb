@@ -92,7 +92,7 @@ protected
       names = extract_contributor_names_from_message
       if names.empty?
         names = extract_svn_contributor_names_diffing(repo) if imported_from_svn?
-        if names.empty?
+        if names.empty? && !ai_agent?(author_identity)
           sanitized = sanitize([author_name])
           names = handle_false_positives(sanitized)
           if names.empty?
@@ -114,6 +114,14 @@ protected
     end
 
     names.map(&:nfc)
+  end
+
+  def author_identity
+    "#{author_name} <#{author_email}>"
+  end
+
+  def ai_agent?(identity)
+    NamesManager.ai_agent?(identity)
   end
 
   def hard_coded_authors
@@ -147,8 +155,12 @@ protected
     end
 
     # See https://help.github.com/en/articles/creating-a-commit-with-multiple-authors.
-    co_authors = body.scan(/^Co-authored-by:(.*)$/i)
-    return sanitize([author_name] + co_authors.flatten) if co_authors.any?
+    co_authors = body.scan(/^Co-authored-by:(.*)$/i).flatten
+    if co_authors.any?
+      names = co_authors.reject { |co_author| ai_agent?(co_author) }
+      names.unshift(author_name) unless ai_agent?(author_identity)
+      return sanitize(names)
+    end
 
     # Check the end of the body as last option.
     if imported_from_svn?
