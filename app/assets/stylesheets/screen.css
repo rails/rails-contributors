@@ -233,9 +233,17 @@ SIDEBAR NAVIGATION
     border-bottom-right-radius:10px;
     border-top-right-radius:10px;
 
-    details[open] summary {
-      visibility: hidden;
-      margin: 0;
+    /* Show the navigation without opening the details element, so it is
+       there from the first paint, before any JavaScript runs. */
+    @supports selector(::details-content) {
+      summary {
+        visibility: hidden;
+        margin: 0;
+      }
+
+      details::details-content {
+        content-visibility: visible;
+      }
     }
   }
 }
