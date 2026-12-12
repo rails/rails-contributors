@@ -1,10 +1,10 @@
-# If we change the Ruby version, we need to keep in sync:
+# The Ruby version lives in .ruby-version, and the Gemfile, CI, the devcontainer
+# and the Capistrano deploy read it from there. Only two places are manual:
 #
-#   * The constraint in the Gemfile.
-#   * .ruby-version (used by CircleCI).
-#   * Install the version by hand in the server (uses RVM).
+#   * The base image below.
+#   * The Ruby installed by hand on the production server (uses RVM).
 #
-FROM ruby:3.4.5-alpine3.22
+FROM ruby:3.4.13-alpine3.25
 
 # LANG as recommended in the Encoding section of https://hub.docker.com/_/ruby/.
 ENV LANG C.UTF-8

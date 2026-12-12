@@ -1,4 +1,4 @@
-ruby '3.4.13'
+ruby file: '.ruby-version'
 
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
