@@ -1,7 +1,7 @@
 require 'application_utils'
 
 class Repo
-  attr_reader :logger, :path, :heads, :tags, :repo, :rebuild_all
+  attr_reader :logger, :path, :heads, :tags, :repo, :rebuild_all, :names_manager_digest
 
   # Clone with --mirror:
   #
@@ -18,20 +18,21 @@ class Repo
   # is the intended usage. This fetches new stuff, imports new commits if any,
   # imports new releases if any, assigns contributors and updates ranks.
   #
-  # If the names manager has been updated since the previous execution special
-  # code detects names that are gone and recomputes the contributors for their
+  # If the names manager has changed since the previous execution special code
+  # detects names that are gone and recomputes the contributors for their
   # commits. This can be forced by passing rebuild_all: true.
   def self.sync(path: PATH, heads: HEADS, tags: TAGS, rebuild_all: false)
     new(path: path, heads: heads, tags: tags, rebuild_all: rebuild_all).sync
   end
 
   def initialize(path: PATH, heads: HEADS, tags: TAGS, rebuild_all: false)
-    @logger      = Rails.logger
-    @path        = path
-    @heads       = heads
-    @tags        = tags
-    @rebuild_all = rebuild_all || names_mapping_updated?
-    @repo        = Rugged::Repository.new(path)
+    @logger               = Rails.logger
+    @path                 = path
+    @heads                = heads
+    @tags                 = tags
+    @names_manager_digest = NamesManager.digest
+    @rebuild_all          = rebuild_all || names_mapping_updated?
+    @repo                 = Rugged::Repository.new(path)
   end
 
   # Executes a git command, optionally capturing its output.
@@ -89,11 +90,12 @@ class Repo
         end
 
         RepoUpdate.create!(
-          ncommits:    ncommits,
-          nreleases:   nreleases,
-          started_at:  started_at,
-          ended_at:    Time.current,
-          rebuild_all: rebuild_all
+          ncommits:             ncommits,
+          nreleases:            nreleases,
+          started_at:           started_at,
+          ended_at:             Time.current,
+          rebuild_all:          rebuild_all,
+          names_manager_digest: names_manager_digest
         )
 
         ApplicationUtils.expire_cache if cache_needs_expiration?(ncommits, nreleases)
@@ -195,13 +197,12 @@ class Repo
   # Determines whether the names mapping has been updated. This is useful because
   # if the names mapping is up to date we only need to assign contributors for
   # new commits.
+  #
+  # The digest is computed when the update starts, in case a revised names
+  # manager is deployed while an update is running. If the previous update has
+  # no digest, we rebuild to be on the safe side.
   def names_mapping_updated?
-    @nmu ||= begin
-      lastru = RepoUpdate.last
-      # Use started_at in case a revised names manager is deployed while an update
-      # is running.
-      lastru ? NamesManager.updated_since?(lastru.started_at) : true
-    end
+    RepoUpdate.last&.names_manager_digest != names_manager_digest
   end
 
   # Goes over all or new commits in the database and builds a hash that maps
