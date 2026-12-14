@@ -245,7 +245,7 @@ GEM
       tsort
     reline (0.7.0)
       io-console (~> 0.5)
-    rugged (1.9.0)
+    rugged (1.9.6)
     securerandom (0.4.1)
     sshkit (1.25.0)
       base64
@@ -297,7 +297,7 @@ DEPENDENCIES
   rails-controller-testing
   rbnacl (>= 3.2, < 8.0)
   rbnacl-libsodium
-  rugged (= 1.9.0)
+  rugged (= 1.9.6)
   turbo-rails
   unf
   web-console (>= 3.3.0)
@@ -394,7 +394,7 @@ CHECKSUMS
   rbs (4.3.0) sha256=b8d2b93b10b13599251ffc47545773b10856ca42be83b1339c743e28ed4c9ee0
   rdoc (8.1.0) sha256=befc37880a5cfd36dcb176c748b5fd5ee39dd3536a75e81824e4972ce230f60a
   reline (0.7.0) sha256=5b012d8e55dbf9d450f12bde2cf7d15ff546ae80b3f8f3b30e570d431815583d
-  rugged (1.9.0) sha256=7faaa912c5888d6e348d20fa31209b6409f1574346b1b80e309dbc7e8d63efac
+  rugged (1.9.6) sha256=c6e45250e51cdf19f6130d050e280ba8d6af475d4c76580f91377a59fe23d3c7
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
   sshkit (1.25.0) sha256=c8c6543cdb60f91f1d277306d585dd11b6a064cb44eab0972827e4311ff96744
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
