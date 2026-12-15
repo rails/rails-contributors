@@ -11,7 +11,7 @@ gem 'turbo-rails'
 
 gem 'pg'
 gem 'puma', '~> 7.2'
-gem 'rugged', '1.9.0'
+gem 'rugged', '1.9.6'
 gem 'unf'
 gem 'actionpack-page_caching', '1.2.4'
 
