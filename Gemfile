@@ -13,7 +13,7 @@ gem 'pg'
 gem 'puma', '~> 7.2'
 gem 'rugged', '1.9.6'
 gem 'unf'
-gem 'actionpack-page_caching', '1.2.4'
+gem 'actionpack-page_caching', '1.2.6'
 
 group :development do
   gem 'web-console', '>= 3.3.0'
