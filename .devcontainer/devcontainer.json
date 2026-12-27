@@ -1,7 +1,7 @@
 // For format details, see https://aka.ms/devcontainer.json. For config options, see the README at:
-// https://github.com/microsoft/vscode-dev-containers/tree/v0.238.0/containers/ruby-rails-postgres
+// https://github.com/microsoft/vscode-dev-containers/tree/v0.238.0/containers/ruby-rails
 {
-	"name": "Ruby on Rails & Postgres",
+	"name": "Ruby on Rails",
 	// Runs on the host before each build: docker-compose.yml reads the Ruby version from .env.
 	"initializeCommand": "echo RUBY_VERSION=$(cat .ruby-version) > .devcontainer/.env",
 	"dockerComposeFile": "docker-compose.yml",
@@ -17,7 +17,7 @@
 
 	// Use 'forwardPorts' to make a list of ports inside the container available locally.
 	// This can be used to network with other containers or the host.
-	// "forwardPorts": [3000, 5432],
+	// "forwardPorts": [3000],
 
 	// Use 'postCreateCommand' to run commands after the container is created.
 	// "postCreateCommand": "bundle install && rake db:setup",
@@ -25,7 +25,6 @@
 	// Comment out to connect as root instead. More info: https://aka.ms/vscode-remote/containers/non-root.
 	"remoteUser": "vscode",
 	"features": {
-		"github-cli": "latest",
-		"ghcr.io/rails/devcontainer/features/postgres-client": {}
+		"github-cli": "latest"
 	}
 }

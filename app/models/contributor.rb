@@ -36,7 +36,8 @@ class Contributor < ApplicationRecord
       joins(joins).
       where(where).
       group('contributors.id').
-      order('ncommits DESC, contributors.url_id ASC')
+      # Ties are sorted by name ignoring separators, so "_why" goes with the W's.
+      order(Arel.sql("ncommits DESC, REPLACE(REPLACE(contributors.url_id, '-', ''), '_', ''), contributors.url_id"))
   end
 
   def self.set_first_contribution_timestamps(only_new)

@@ -34,6 +34,16 @@ class RepoTest < ActiveSupport::TestCase
     assert_first_contribution :commit_6c65676, :vijay
   end
 
+  test '#sync_names rebuilding all assigns the contributors of every commit' do
+    commit = commits(:commit_b821094)
+    commit.update!(author_name: 'David Heinemeier Hansson', message: 'Two authors [Jeremy Kemper & Xavier Noria]')
+    Repo.new(rebuild_all: true).send(:sync_names)
+
+    assert_equal ['Jeremy Daer', 'Xavier Noria'], commit.contributors.map(&:name).sort
+    assert_empty Commit.with_no_contributors
+    assert_empty Contributor.with_no_commits
+  end
+
   test 'rebuilds all if there are no previous updates' do
     assert Repo.new.rebuild_all
   end

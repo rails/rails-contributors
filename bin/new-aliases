@@ -98,6 +98,6 @@ known += %W(
 # We know "todd" is not Todd Hanson, but don't know who he is.
 known << 'todd'
 
-Contributor.where("position(' ' in name) = 0").pluck(:name).each do |name|
+Contributor.where("instr(name, ' ') = 0").pluck(:name).each do |name|
   puts name unless known.member?(name)
 end

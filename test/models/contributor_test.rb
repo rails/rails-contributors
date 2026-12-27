@@ -26,4 +26,14 @@ class ContributorTest < ActiveSupport::TestCase
 
     assert_equal [jeremy, xavier].to_set, Contributor.with_no_commits.to_set
   end
+
+  def test_all_with_ncommits_ignores_separators_when_sorting_ties
+    Contribution.delete_all
+    ['Rich Collins', 'Richard Desmarais', '_why the lucky stiff', 'Zubek', 'Wes', 'Wil'].each do |name|
+      Contributor.create!(name: name).commits << commits(:commit_e0ef631)
+    end
+
+    assert_equal %w(richard-desmarais rich-collins wes _why-the-lucky-stiff wil zubek),
+      Contributor.all_with_ncommits.map(&:url_id)
+  end
 end

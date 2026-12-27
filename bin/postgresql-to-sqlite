@@ -1,0 +1,120 @@
+#!/usr/bin/env ruby
+#
+# One-off copy of the production database from PostgreSQL to SQLite. See "Moving
+# from PostgreSQL to SQLite" in doc/production.md. Delete it with that section.
+#
+#   bin/postgresql-to-sqlite SOURCE_URL TARGET_FILE
+#
+# Reads PostgreSQL in one read-only transaction. The target must not exist: it is
+# written to TARGET_FILE.tmp and renamed only after both databases compare equal.
+
+require 'bundler/inline'
+
+gemfile do
+  source 'https://rubygems.org'
+  gem 'activerecord', '8.1.4.1', require: 'active_record'
+  gem 'pg', '1.7.1'
+  gem 'sqlite3', '2.12.0'
+end
+
+require 'digest'
+
+TABLES = %w[commits contributions contributors releases repo_updates]
+
+abort "Usage: #{$0} SOURCE_URL TARGET_FILE" unless ARGV.size == 2
+source_url, target = ARGV
+abort "#{target} already exists" if File.exist?(target)
+
+tmp = "#{target}.tmp"
+Dir["#{tmp}*"].each { |file| File.delete(file) }
+
+source = PG.connect(source_url)
+source.set_client_encoding('UTF8') # SQLite would store strings in other encodings as blobs.
+source.type_map_for_results = PG::BasicTypeMapForResults.new(source).tap do |map|
+  map.default_type_map = PG::TypeMapAllStrings.new
+end
+source.exec('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
+source.exec("SET LOCAL datestyle = 'ISO'")
+
+ENV['RAILS_ENV'] = 'production'
+ActiveRecord::Base.establish_connection(adapter: 'sqlite3', database: tmp)
+ActiveRecord::Migration.verbose = false
+# So that all migrations are recorded as run, and the deploy does not repeat them.
+ActiveRecord::Migrator.migrations_paths = [File.expand_path('../db/migrate', __dir__)]
+load File.expand_path('../db/schema.rb', __dir__)
+db = ActiveRecord::Base.connection.raw_connection
+
+source_tables = source.exec(<<~SQL).column_values(0) - %w[ar_internal_metadata schema_migrations]
+  SELECT tablename FROM pg_tables WHERE schemaname = 'public'
+SQL
+abort "Unexpected tables: expected #{TABLES}, got #{source_tables.sort}" if source_tables.sort != TABLES
+
+# Yields rows with only integers, strings and nils, the same from both databases.
+def each_row(source, sql)
+  source.send_query(sql)
+  source.set_single_row_mode
+  while result = source.get_result
+    result.check
+    result.each_row { |row| yield row }
+  end
+end
+
+def digest(count_and_sha, row)
+  count_and_sha[0] += 1
+  # Blobs come back as binary strings, so they do not pass as text.
+  count_and_sha[1] << Marshal.dump(row.map { |v| v.is_a?(String) ? [v.encoding.name, v.b] : v })
+end
+
+selects = TABLES.to_h do |table|
+  columns = source.exec_params(<<~SQL, [table]).values
+    SELECT column_name, data_type FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = $1 ORDER BY ordinal_position
+  SQL
+  names   = columns.map(&:first)
+  known   = ActiveRecord::Base.connection.columns(table).map(&:name)
+  unknown = names - known
+  abort "#{table} has columns missing in db/schema.rb: #{unknown}" if unknown.any?
+  puts "#{table}: #{(known - names).join(', ')} not in PostgreSQL yet, left empty" if (known - names).any?
+
+  exprs = columns.map do |name, type|
+    case type
+    when 'boolean' then "#{name}::int"
+    when 'timestamp without time zone' then "#{name}::text"
+    else name
+    end
+  end
+  [table, [names, "SELECT #{exprs.join(', ')} FROM #{table} ORDER BY id"]]
+end
+
+expected = selects.to_h do |table, (names, sql)|
+  sum = [0, Digest::SHA256.new]
+  db.transaction do
+    insert = db.prepare("INSERT INTO #{table} (#{names.join(', ')}) VALUES (#{names.map { '?' }.join(', ')})")
+    each_row(source, sql) do |row|
+      insert.execute(row)
+      digest(sum, row)
+    end
+    insert.close
+  end
+  [table, sum]
+end
+
+# Compare what a new connection reads from the file with what PostgreSQL returned.
+ActiveRecord::Base.connection_pool.disconnect!
+copy = SQLite3::Database.new(tmp)
+failed = selects.reject do |table, (names, _)|
+  sum = [0, Digest::SHA256.new]
+  copy.prepare("SELECT #{names.join(', ')} FROM #{table} ORDER BY id") { |st| st.each { |row| digest(sum, row) } }
+  same = sum[0] == expected[table][0] && sum[1].hexdigest == expected[table][1].hexdigest
+  puts "#{table}: #{expected[table][0]} rows in PostgreSQL, #{sum[0]} in SQLite, contents #{same ? 'match' : 'DIFFER'}"
+  same
+end
+integrity = copy.get_first_value('PRAGMA integrity_check')
+copy.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+copy.close
+
+abort "FAILED: #{failed.keys.join(', ')} differ. #{target} was not created." if failed.any?
+abort "FAILED: integrity check says #{integrity}. #{target} was not created." if integrity != 'ok'
+
+File.rename(tmp, target)
+puts "OK: created #{target}"

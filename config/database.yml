@@ -1,23 +1,20 @@
-defaults: &defaults
-  adapter: postgresql
-  url: <%= ENV['DATABASE_URL'] %>
-  pool: 5
-  min_messages: error
+default: &default
+  adapter: sqlite3
+  max_connections: 5
+  timeout: 5000
 
 development:
-  <<: *defaults
-  host: localhost
-  user: postgres
-  database: rails_contributors_development
+  <<: *default
+  database: storage/development.sqlite3
 
 test:
-  <<: *defaults
-  host: localhost
-  user: postgres
-  database: rails_contributors_test
+  <<: *default
+  database: storage/test.sqlite3
 
 staging:
-  <<: *defaults
-  host: localhost
-  user: postgres
-  database: rails_contributors_development
+  <<: *default
+  database: storage/development.sqlite3
+
+production:
+  <<: *default
+  database: storage/production.sqlite3
