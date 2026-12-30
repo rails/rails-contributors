@@ -10,7 +10,7 @@ gem 'importmap-rails'
 gem 'turbo-rails'
 
 gem 'sqlite3'
-gem 'puma', '~> 7.2'
+gem 'puma', '~> 8.2'
 gem 'rugged', '1.9.8'
 gem 'unf'
 gem 'actionpack-page_caching', '1.2.6'
