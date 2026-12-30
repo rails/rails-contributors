@@ -233,17 +233,12 @@ class Repo
         # cases fails due to url_id collisions (Geoffrey ROGUELON, Adam), or
         # due blank url_ids (प्रथमेश).
         if contributors[contributor_name].id
-          data << "#{contributors[contributor_name].id},#{commit.id}\n"
+          data << { contributor_id: contributors[contributor_name].id, commit_id: commit.id }
         end
       end
     end
 
-    conn = ActiveRecord::Base.connection.raw_connection
-    conn.copy_data('COPY contributions (contributor_id, commit_id) FROM STDIN CSV') do
-      data.each do |row|
-        conn.put_copy_data(row)
-      end
-    end
+    data.each_slice(1000) { |rows| Contribution.insert_all!(rows) }
   end
 
   # Do we need to expire the cached pages?

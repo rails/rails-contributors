@@ -49,13 +49,13 @@ A number of convenience scripts are located in the `dc` directory, all of them o
 | Command         | Description                |
 | --------------- | -------------------------- |
 | `dc/bash`   | Gets a Bash shell          |
-| `dc/psql`   | Gets a `psql` shell        |
 | `dc/rails`  | Runs `bin/rails`           |
 | `dc/server` | Launches Puma in port 3000 |
+| `dc/sqlite3` | Gets a `sqlite3` shell    |
 | `dc/sync`   | Syncs the database         |
 | `dc/deploy` | Deploys the application    |
 
-The commands `dc/server` and `dc/psql` are convenience wrappers around `dc/rails`. In general `dc/rails` is the main command:
+The commands `dc/server` and `dc/sqlite3` are convenience wrappers around `dc/rails`. In general `dc/rails` is the main command:
 
 ```
 $ dc/rails test
@@ -71,7 +71,7 @@ To update the local Rails checkout and update the credits run `dc/sync`. The com
 
 ## Database persistence
 
-The database is stored in a volume and persists even if you take the containers down with `docker-compose down`. If you want to remove the volume and start from scratch please pass `-v` to the command.
+The database is a SQLite file, `storage/development.sqlite3`, in the project directory, so it persists even if you take the containers down with `docker-compose down`. If you want to start from scratch please run `dc/rails db:reset`.
 
 ## Production is not affected
 

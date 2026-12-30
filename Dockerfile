@@ -16,6 +16,9 @@ ENV BUNDLE_JOBS 4
 # cmake is needed to compile rugged.
 # gcompat is needed by nokogiri.
 # git is used by the application itself.
+# libffi-dev is needed to compile ffi.
+# openssl-dev is needed to compile openssl and rugged.
+# pkgconf is needed to compile sqlite3.
 # tzdata is needed by the TZinfo gem.
 RUN apk --no-cache add --update \
   build-base \
@@ -25,9 +28,11 @@ RUN apk --no-cache add --update \
   curl \
   gcompat \
   git \
+  libffi-dev \
+  openssl-dev \
+  pkgconf \
   vim \
-  postgresql-client \
-  postgresql-dev \
+  sqlite \
   tzdata
 
 RUN gem update --system

@@ -11,10 +11,7 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[8.1].define(version: 2026_12_12_190319) do
-  # These are extensions that must be enabled in order to support this database
-  enable_extension "pg_catalog.plpgsql"
-
-  create_table "commits", id: :serial, force: :cascade do |t|
+  create_table "commits", force: :cascade do |t|
     t.string "sha1", null: false
     t.string "author_email", null: false
     t.string "author_name", null: false
@@ -30,14 +27,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_190319) do
     t.index ["sha1"], name: "index_commits_on_sha1", unique: true
   end
 
-  create_table "contributions", id: :serial, force: :cascade do |t|
+  create_table "contributions", force: :cascade do |t|
     t.integer "contributor_id", null: false
     t.integer "commit_id", null: false
     t.index ["commit_id"], name: "index_contributions_on_commit_id"
     t.index ["contributor_id"], name: "index_contributions_on_contributor_id"
   end
 
-  create_table "contributors", id: :serial, force: :cascade do |t|
+  create_table "contributors", force: :cascade do |t|
     t.string "name", null: false
     t.string "url_id", null: false
     t.integer "rank"
@@ -46,7 +43,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_190319) do
     t.index ["url_id"], name: "index_contributors_on_url_id", unique: true
   end
 
-  create_table "releases", id: :serial, force: :cascade do |t|
+  create_table "releases", force: :cascade do |t|
     t.string "tag", null: false
     t.datetime "date", precision: nil, null: false
     t.integer "major", null: false
@@ -56,7 +53,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_190319) do
     t.index ["tag"], name: "index_releases_on_tag", unique: true
   end
 
-  create_table "repo_updates", id: :serial, force: :cascade do |t|
+  create_table "repo_updates", force: :cascade do |t|
     t.integer "ncommits", null: false
     t.datetime "started_at", precision: nil, null: false
     t.datetime "ended_at", precision: nil, null: false

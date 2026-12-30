@@ -9,7 +9,7 @@ gem 'propshaft'
 gem 'importmap-rails'
 gem 'turbo-rails'
 
-gem 'pg'
+gem 'sqlite3'
 gem 'puma', '~> 7.2'
 gem 'rugged', '1.9.6'
 gem 'unf'

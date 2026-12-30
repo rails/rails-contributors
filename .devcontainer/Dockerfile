@@ -8,7 +8,7 @@ ENV RAILS_DEVELOPMENT_HOSTS=".githubpreview.dev"
 
 # [Optional] Uncomment this section to install additional OS packages.
 RUN sudo apt-get update && export DEBIAN_FRONTEND=noninteractive \
-    && sudo apt-get -y install --no-install-recommends cmake pkg-config
+    && sudo apt-get -y install --no-install-recommends cmake pkg-config sqlite3
 
 # [Optional] Uncomment this line to install additional gems.
 # RUN gem install <your-gem-names-here>
