@@ -32,12 +32,12 @@ class Contributor < ApplicationRecord
   end
 
   def self._all_with_ncommits(joins, where=nil)
-    select("contributors.*, COUNT(*) AS ncommits, REPLACE(REPLACE(contributors.url_id, '-', ''), '_', '') AS sort_key").
+    select('contributors.*, COUNT(*) AS ncommits').
       joins(joins).
       where(where).
       group('contributors.id').
       # Ties are sorted by name ignoring separators, so "_why" goes with the W's.
-      order('ncommits DESC, sort_key, contributors.url_id')
+      order(Arel.sql("ncommits DESC, REPLACE(REPLACE(contributors.url_id, '-', ''), '_', ''), contributors.url_id"))
   end
 
   def self.set_first_contribution_timestamps(only_new)
