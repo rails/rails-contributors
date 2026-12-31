@@ -37,6 +37,8 @@ class Contributor < ApplicationRecord
       where(where).
       group('contributors.id').
       # Ties are sorted by name ignoring separators, so "_why" goes with the W's.
+      # We use Arel.sql because validation against SQL injection does not support function calls
+      # with more than one argument.
       order(Arel.sql("ncommits DESC, REPLACE(REPLACE(contributors.url_id, '-', ''), '_', ''), contributors.url_id"))
   end
 
